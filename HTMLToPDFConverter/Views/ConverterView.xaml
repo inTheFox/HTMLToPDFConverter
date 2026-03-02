@@ -1,0 +1,112 @@
+<UserControl x:Class="HTMLToPDFConverter.Views.ConverterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Source selection -->
+        <GroupBox Grid.Row="0" Header="Source">
+            <StackPanel>
+                <!-- Source type toggle -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <RadioButton Content="HTML File"
+                                 IsChecked="{Binding IsFileMode}"
+                                 GroupName="SourceType"
+                                 Margin="0,0,20,0"/>
+                    <RadioButton Content="URL"
+                                 IsChecked="{Binding IsUrlMode}"
+                                 GroupName="SourceType"
+                                 Margin="0,0,20,0"/>
+                    <RadioButton Content="HTML Code"
+                                 IsChecked="{Binding IsRawHtmlMode}"
+                                 GroupName="SourceType"/>
+                </StackPanel>
+
+                <!-- File path input -->
+                <Grid Visibility="{Binding IsFileMode, Converter={StaticResource Boolean2VisibilityConverter}}" Margin="0,0,0,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <hc:TextBox Text="{Binding HtmlFilePath, UpdateSourceTrigger=PropertyChanged}"
+                                hc:InfoElement.Placeholder="Path to HTML file..."
+                                IsReadOnly="True"/>
+                    <Button Grid.Column="1" Content="Browse..."
+                            Command="{Binding BrowseHtmlFileCommand}"
+                            Margin="10,0,0,0"
+                            Style="{StaticResource ButtonPrimary}"/>
+                </Grid>
+
+                <!-- URL input -->
+                <hc:TextBox Visibility="{Binding IsUrlMode, Converter={StaticResource Boolean2VisibilityConverter}}"
+                            Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}"
+                            hc:InfoElement.Placeholder="https://example.com"
+                            Margin="0,0,0,5"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Raw HTML editor (shown only in Raw HTML mode) -->
+        <GroupBox Grid.Row="1" Header="HTML Code" Margin="0,10,0,0"
+                  Visibility="{Binding IsRawHtmlMode, Converter={StaticResource Boolean2VisibilityConverter}}">
+            <TextBox Text="{Binding RawHtml, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True"
+                     AcceptsTab="True"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto"
+                     FontFamily="Consolas"
+                     FontSize="13"
+                     TextWrapping="NoWrap"/>
+        </GroupBox>
+
+        <!-- Preview / placeholder when not in raw mode -->
+        <Border Grid.Row="1" Margin="0,10,0,0"
+                Visibility="{Binding IsRawHtmlMode, Converter={StaticResource Boolean2VisibilityReConverter}}"
+                Background="{DynamicResource SecondaryRegionBrush}"
+                CornerRadius="4"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1">
+            <TextBlock Text="{Binding StatusMessage}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="14"
+                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+        </Border>
+
+        <!-- Output and Convert -->
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <!-- Output path -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <hc:TextBox Text="{Binding OutputPdfPath, UpdateSourceTrigger=PropertyChanged}"
+                            hc:InfoElement.Placeholder="Output PDF file path..."
+                            IsReadOnly="True"/>
+                <Button Grid.Column="1" Content="Save As..."
+                        Command="{Binding BrowseOutputCommand}"
+                        Margin="10,0,0,0"
+                        Style="{StaticResource ButtonPrimary}"/>
+            </Grid>
+
+            <!-- Progress bar -->
+            <hc:LoadingLine Visibility="{Binding IsConverting, Converter={StaticResource Boolean2VisibilityConverter}}"
+                            Margin="0,0,0,10"/>
+
+            <!-- Convert button -->
+            <Button Content="{Binding ConvertButtonText}"
+                    Command="{Binding ConvertCommand}"
+                    HorizontalAlignment="Stretch"
+                    Height="40"
+                    FontSize="15"
+                    Style="{StaticResource ButtonPrimary}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
